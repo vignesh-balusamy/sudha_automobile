@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SUDHA AUTOMOBILE SERVICES — Complete Portal Walkthrough (All 13 Screens)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #f5f5f5;
+    color: #181a1d;
+    font-family: "Segoe UI", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .wrap { width: 100%; max-width: 980px; }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .head h1 { margin: 0; font-size: 18px; }
+  .head p { margin: 2px 0 0; font-size: 12.5px; color: #5c6370; }
+  canvas {
+    width: 100%;
+    height: auto;
+    border: 1px solid #c5c9d0;
+    background: #ffffff;
+    display: block;
+    border-radius: 4px;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 1px solid #d4d7dc;
+    border-top: none;
+    padding: 10px 14px;
+    border-radius: 0 0 4px 4px;
+  }
+  button {
+    padding: 6px 12px;
+    border: 1px solid #22262c;
+    background: #ffffff;
+    color: #181a1d;
+    font-weight: 600;
+    font-size: 12px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  button.primary { background: #22262c; color: #ffffff; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .progress {
+    flex: 1;
+    min-width: 160px;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 2px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .progress-fill { height: 100%; width: 0%; background: #22262c; }
+  .timer { font-size: 12px; font-variant-numeric: tabular-nums; color: #363a42; min-width: 78px; text-align: right; }
+  .chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .chap-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid #d4d7dc;
+    background: #ffffff;
+  }
+  .chap-btn.active { background: #22262c; color: #ffffff; border-color: #22262c; }
+  .note { font-size: 12px; color: #5c6370; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>SUDHA AUTOMOBILE SERVICES — Complete Portal Walkthrough</h1>
+        <p>Full overview from Login through all 12 navigation screens (v2.0).</p>
+      </div>
+      <button id="export-btn" class="primary">Download .WEBM Video (91s)</button>
+    </div>
+
+    <canvas id="stage" width="1280" height="720"></canvas>
+
+    <div class="controls">
+      <button id="play-btn" class="primary">Play</button>
+      <button id="prev-btn">Prev</button>
+      <button id="next-btn">Next</button>
+      <button id="restart-btn">Restart</button>
+      <div class="progress" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="timer" id="timer">0:00 / 1:31</span>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <p class="note" id="status-note">
+      Click any chapter below to jump directly to a screen, or click <strong>Download .WEBM Video (91s)</strong> to export a shareable video file.
+    </p>
+  </div>
+
+<script>
+const SCENES = [
+  { nav: 'Login', dur: 7, role: 'Both', title: '1. Login & Role-Based Access', subtitle: 'Separate logins for Owner and Service Engineers.', bullets: ['Owner: full access to profits, salaries, reports & backups', 'Service Engineer: billing, service status, history only', 'Works on desktop, laptop, and mobile phones (PWA)'] },
+  { nav: 'Dashboard', dur: 8, role: 'Owner Only', title: '2. Dashboard Overview', subtitle: 'Weekly, Monthly (DEC 2026) & Yearly (2026) + Avg/mo.', bullets: ['Net Profit = Gross Profit minus Technician Salaries', 'Pending Balance & Overdue cars highlighted in RED', 'Line graph, Category pie, Payment pie & Oil brand volume'] },
+  { nav: 'Service Status', dur: 7, role: 'Both', title: '3. Service Status (Job Cards)', subtitle: 'Track every vehicle currently inside the workshop.', bullets: ['IND number plate input — always auto-UPPERCASE', 'Interactive chips: Overdue, Parts Pending, Ready', 'Inline status update + 1-click WhatsApp customer alert'] },
+  { nav: 'Billing', dur: 8, role: 'Both', title: '4. Fast Billing & Service Presets', subtitle: 'Create a complete service bill in under 30 seconds.', bullets: ['Click preset (Oil Change, Periodic Service, Brake, AC...)', 'Edit Particulars, Qty, or Unit Price directly inline', 'Choose Paid, Partial (Advance), or Pending (Pay Later)'] },
+  { nav: 'Invoices', dur: 7, role: 'Both', title: '5. Invoices (View, Edit & Pay)', subtitle: 'Responsive table with zero clipped columns.', bullets: ['Click View to see Line Items & full Payment History', 'Click Edit to add/change parts (stock auto-adjusts)', 'Record balance payments, Print, Remote Print, WhatsApp'] },
+  { nav: 'Quotations', dur: 6, role: 'Both', title: '6. Quotations (Estimates)', subtitle: 'Share repair estimates before starting work.', bullets: ['Create itemized quotation in classic black-and-white format', 'Send estimate copy directly via WhatsApp', '1-click "Convert to Bill" once customer approves'] },
+  { nav: 'Customers', dur: 6, role: 'Both', title: '7. Customers Directory', subtitle: 'Search by Code, Name, Mobile, or IND Vehicle No.', bullets: ['Quick Bill, View Service History, or Edit details', 'Send periodic service / oil-change reminder on WhatsApp', 'Built to handle 2,500+ legacy customer records'] },
+  { nav: 'Vehicle History', dur: 6, role: 'Both', title: '8. Vehicle Service History', subtitle: 'Complete chronological record of every car serviced.', bullets: ['Search by Vehicle No, Name, Mobile, or Invoice No', 'See exact parts replaced, brands, Kms, and bill reprints', 'Send past bill copy on WhatsApp or Remote Print'] },
+  { nav: 'Inventory', dur: 7, role: 'Both (Cost: Owner)', title: '9. Inventory / Stock Management', subtitle: 'Auto-deducts stock whenever a bill is saved or edited.', bullets: ['Filter by Engine Oil, Spare Part, Coolant, or Labour', 'Low-stock alerts shown automatically on Dashboard', 'Cost price & margin visible to Owner only (RBAC)'] },
+  { nav: 'Salaries', dur: 7, role: 'Owner Only', title: '10. Technician Salaries (D / W / M)', subtitle: 'Track Daily wages, Weekly payouts & Monthly salaries.', bullets: ['Record Salary, Advance, or Bonus (Cash / UPI / Bank)', 'Filter by Month or Pay Cycle (Daily / Weekly / Monthly)', 'Auto-deducted from Dashboard Gross Profit -> Net Profit'] },
+  { nav: 'Reports', dur: 7, role: 'Owner Only', title: '11. Reports & CSV Downloads', subtitle: '6 Excel-ready reports with date range filters.', bullets: ['Service History, Payment History, Sales & Profit', 'Engine Oil Brand Sales, Technician Salaries, Inventory', 'Preview inside browser or download CSV in 1 click'] },
+  { nav: 'Remote Print', dur: 7, role: 'Both', title: '12. Remote Print (Office PC)', subtitle: 'Print exact classic black-and-white bills while travelling.', bullets: ['Click Remote Print on any bill from your phone/laptop', 'Office PC agent picks up the job automatically in 5s', 'Tracks live status: pending -> printing -> printed'] },
+  { nav: 'Settings & Backup', dur: 8, role: 'Owner Only', title: '13. Settings, RBAC, Import & Backup', subtitle: 'Full control of the workshop platform.', bullets: ['Customize Service Presets & bill header details', 'Create/disable Staff logins (Owner / Service Engineer)', 'CSV Import for 2,500+ records + 1-click Full Backup'] },
+];
+
+let acc = 0;
+SCENES.forEach((s) => { s.start = acc; s.end = acc + s.dur; acc += s.dur; });
+const TOTAL_SEC = acc;
+
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const playBtn = document.getElementById('play-btn');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const restartBtn = document.getElementById('restart-btn');
+const exportBtn = document.getElementById('export-btn');
+const progressBar = document.getElementById('progress-bar');
+const progressFill = document.getElementById('progress-fill');
+const timerEl = document.getElementById('timer');
+const statusNote = document.getElementById('status-note');
+const chaptersEl = document.getElementById('chapters');
+
+chaptersEl.innerHTML = SCENES.map((s, i) => `<button class="chap-btn" data-idx="${i}">${i + 1}. ${s.nav}</button>`).join('');
+
+function fmt(sec) {
+  const m = Math.floor(sec / 60);
+  const s = String(Math.floor(sec % 60)).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function drawFrame(t) {
+  const sec = Math.min(TOTAL_SEC, Math.max(0, t));
+  const idx = Math.max(0, SCENES.findIndex((s) => sec >= s.start && sec < s.end));
+  const activeIdx = sec >= TOTAL_SEC ? SCENES.length - 1 : idx;
+  const scene = SCENES[activeIdx];
+
+  // Clear canvas
+  ctx.fillStyle = '#f5f5f5';
+  ctx.fillRect(0, 0, 1280, 720);
+
+  // Simulated Left Sidebar (highlights current nav item!)
+  ctx.fillStyle = '#22262c';
+  ctx.fillRect(0, 0, 260, 720);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 13.5px Segoe UI, Arial';
+  ctx.textAlign = 'left';
+  ctx.fillText('SUDHA AUTOMOBILE SERVICES', 20, 38);
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = '11px Segoe UI, Arial';
+  ctx.fillText('v2.0  |  Portal Walkthrough', 20, 56);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(0, 72, 260, 1);
+
+  SCENES.forEach((s, i) => {
+    const ny = 92 + i * 43;
+    const isAct = i === activeIdx;
+    if (isAct) {
+      ctx.fillStyle = '#14171a';
+      ctx.fillRect(0, ny - 22, 260, 36);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, ny - 22, 4, 36);
+    }
+    ctx.fillStyle = isAct ? '#ffffff' : '#aeb4be';
+    ctx.font = (isAct ? 'bold ' : '') + '14px Segoe UI, Arial';
+    ctx.fillText(s.nav, 24, ny);
+    if (s.role === 'Owner Only') {
+      ctx.fillStyle = isAct ? '#d1d5db' : '#6b7280';
+      ctx.font = '10px Segoe UI, Arial';
+      ctx.textAlign = 'right';
+      ctx.fillText('OWNER', 244, ny);
+      ctx.textAlign = 'left';
+    }
+  });
+
+  // Top Header Bar
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(260, 0, 1020, 72);
+  ctx.fillStyle = '#d4d7dc';
+  ctx.fillRect(260, 72, 1020, 1);
+  ctx.fillStyle = '#181a1d';
+  ctx.font = 'bold 20px Segoe UI, Arial';
+  ctx.fillText(scene.nav, 300, 44);
+
+  // Role pill
+  ctx.fillStyle = scene.role === 'Owner Only' ? '#22262c' : '#ffffff';
+  ctx.fillRect(1080, 22, 160, 28);
+  ctx.strokeStyle = '#22262c';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(1080, 22, 160, 28);
+  ctx.fillStyle = scene.role === 'Owner Only' ? '#ffffff' : '#181a1d';
+  ctx.font = 'bold 11.5px Segoe UI, Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('ACCESS: ' + scene.role.toUpperCase(), 1160, 40);
+  ctx.textAlign = 'left';
+
+  // Main Card
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(300, 110, 940, 520);
+  ctx.strokeStyle = '#d4d7dc';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(300, 110, 940, 520);
+
+  ctx.fillStyle = '#5c6370';
+  ctx.font = 'bold 12px Segoe UI, Arial';
+  ctx.fillText(`SCREEN ${activeIdx + 1} OF ${SCENES.length}`, 340, 158);
+
+  ctx.fillStyle = '#181a1d';
+  ctx.font = 'bold 34px Segoe UI, Arial';
+  ctx.fillText(scene.title, 340, 206);
+
+  ctx.fillStyle = '#5c6370';
+  ctx.font = '18px Segoe UI, Arial';
+  ctx.fillText(scene.subtitle, 340, 242);
+
+  ctx.fillStyle = '#e6e8eb';
+  ctx.fillRect(340, 268, 860, 1);
+
+  // Key points
+  scene.bullets.forEach((b, i) => {
+    const by = 320 + i * 68;
+    ctx.fillStyle = '#f8f9fa';
+    ctx.fillRect(340, by - 26, 860, 52);
+    ctx.strokeStyle = '#e6e8eb';
+    ctx.strokeRect(340, by - 26, 860, 52);
+    ctx.fillStyle = '#22262c';
+    ctx.fillRect(360, by - 5, 10, 10);
+    ctx.fillStyle = '#181a1d';
+    ctx.font = '18px Segoe UI, Arial';
+    ctx.fillText(b, 386, by + 6);
+  });
+
+  // Mini footer inside card
+  ctx.fillStyle = '#5c6370';
+  ctx.font = '13px Segoe UI, Arial';
+  ctx.fillText('Live URL: http://localhost:3000  |  Contact: 73588 55008  |  Kagithapattari, Vellore-12', 340, 592);
+
+  // Bottom progress bar
+  ctx.fillStyle = '#e5e7eb';
+  ctx.fillRect(260, 712, 1020, 8);
+  ctx.fillStyle = '#22262c';
+  ctx.fillRect(260, 712, (sec / TOTAL_SEC) * 1020, 8);
+
+  // Timer text
+  ctx.fillStyle = '#5c6370';
+  ctx.font = '13px Segoe UI, Arial';
+  ctx.textAlign = 'right';
+  ctx.fillText(`${fmt(sec)} / ${fmt(TOTAL_SEC)}`, 1240, 682);
+  ctx.textAlign = 'left';
+
+  // Sync UI
+  progressFill.style.width = `${(sec / TOTAL_SEC) * 100}%`;
+  timerEl.textContent = `${fmt(sec)} / ${fmt(TOTAL_SEC)}`;
+  document.querySelectorAll('.chap-btn').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.idx) === activeIdx);
+  });
+}
+
+let elapsed = 0;
+let playing = false;
+let lastTs = 0;
+
+function tick(ts) {
+  if (!playing) return;
+  if (!lastTs) lastTs = ts;
+  elapsed += (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (elapsed >= TOTAL_SEC) {
+    elapsed = TOTAL_SEC;
+    playing = false;
+    playBtn.textContent = 'Play';
+  }
+  drawFrame(elapsed);
+  if (playing) requestAnimationFrame(tick);
+}
+
+playBtn.addEventListener('click', () => {
+  if (elapsed >= TOTAL_SEC) elapsed = 0;
+  playing = !playing;
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+  if (playing) { lastTs = 0; requestAnimationFrame(tick); }
+});
+prevBtn.addEventListener('click', () => {
+  const cur = SCENES.findIndex((s) => elapsed >= s.start && elapsed < s.end);
+  const idx = cur <= 0 ? 0 : cur - 1;
+  elapsed = SCENES[idx].start;
+  drawFrame(elapsed);
+});
+nextBtn.addEventListener('click', () => {
+  const cur = SCENES.findIndex((s) => elapsed >= s.start && elapsed < s.end);
+  const idx = cur === -1 ? 0 : Math.min(SCENES.length - 1, cur + 1);
+  elapsed = SCENES[idx].start;
+  drawFrame(elapsed);
+});
+restartBtn.addEventListener('click', () => {
+  elapsed = 0; lastTs = 0; playing = true; playBtn.textContent = 'Pause';
+  drawFrame(0); requestAnimationFrame(tick);
+});
+progressBar.addEventListener('click', (e) => {
+  const rect = progressBar.getBoundingClientRect();
+  elapsed = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * TOTAL_SEC;
+  drawFrame(elapsed);
+});
+chaptersEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.chap-btn');
+  if (!btn) return;
+  elapsed = SCENES[Number(btn.dataset.idx)].start;
+  drawFrame(elapsed);
+});
+
+exportBtn.addEventListener('click', () => {
+  if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+    statusNote.textContent = 'Your browser does not support MediaRecorder. Use Win + Shift + R to record.';
+    return;
+  }
+  exportBtn.disabled = true;
+  exportBtn.textContent = `Recording ${TOTAL_SEC}s video...`;
+  statusNote.textContent = `Recording full walkthrough (${TOTAL_SEC} seconds). Please keep this tab visible...`;
+  const stream = canvas.captureStream(15);
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+  const recorder = new MediaRecorder(stream, { mimeType: mime });
+  const chunks = [];
+  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+    a.download = 'Sudha_Automobile_Services_Full_Walkthrough.webm';
+    a.click();
+    exportBtn.disabled = false;
+    exportBtn.textContent = `Download .WEBM Video (${TOTAL_SEC}s)`;
+    statusNote.textContent = 'Done! Sudha_Automobile_Services_Full_Walkthrough.webm downloaded.';
+  };
+  elapsed = 0; lastTs = 0; playing = true; playBtn.textContent = 'Pause';
+  recorder.start();
+  requestAnimationFrame(tick);
+  setTimeout(() => { recorder.stop(); playing = false; playBtn.textContent = 'Play'; }, TOTAL_SEC * 1000 + 250);
+});
+
+drawFrame(0);
+</script>
+</body>
+</html>

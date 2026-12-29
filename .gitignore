@@ -1,0 +1,15 @@
+# Database & backups (never commit live customer data)
+**/data/*.db
+**/data/*.db-wal
+**/data/*.db-shm
+**/backups/*.db
+**/backups/*.json
+
+# Dependencies & secrets
+node_modules/
+.env
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

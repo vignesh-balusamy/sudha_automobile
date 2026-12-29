@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#22262c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Sudha Auto" />
+  <title>SUDHA AUTOMOBILE SERVICES</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <h1>SUDHA AUTOMOBILE SERVICES</h1>
+        <p>Billing, Inventory &amp; Service Management</p>
+      </div>
+
+      <form id="login-form" autocomplete="off">
+        <label class="field">
+          <span>Username</span>
+          <input id="login-username" type="text" placeholder="Username" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="login-password" type="password" placeholder="Password" required />
+        </label>
+        <div id="login-error" class="error-box hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <div class="login-footer">
+        <span class="muted">Authorized personnel only.</span>
+        <div class="login-quick">
+          <a href="#" class="quick-fill" data-user="owner" data-pass="owner123">Owner demo</a>
+          <span class="sep">|</span>
+          <a href="#" class="quick-fill" data-user="engineer" data-pass="eng123">Engineer demo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-text">
+          <strong>SUDHA AUTOMOBILE SERVICES</strong>
+          <span id="sidebar-user-name">K. Tamil Selvan</span>
+          <span id="sidebar-user-role" class="role-label">Owner &middot; <span class="version-tag">v2.0</span></span>
+        </div>
+        <button id="sidebar-close" class="icon-btn mobile-only" aria-label="Close menu">&times;</button>
+      </div>
+
+      <nav id="nav-menu" class="nav-menu"></nav>
+
+      <div class="sidebar-bottom">
+        <button id="logout-btn" class="nav-item logout-btn">
+          <span class="nav-icon" id="logout-icon"></span><span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Open menu">&#9776;</button>
+          <h2 id="page-title">Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <button id="quick-bill-btn" class="btn btn-primary btn-sm">New Bill</button>
+        </div>
+      </header>
+
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="icon-btn">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SUDHA AUTOMOBILE SERVICES — Simple User Guide</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #181a1d; background: #f5f5f5; margin: 0; padding: 20px; line-height: 1.45; }
+  .sheet { max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #d4d7dc; padding: 26px 28px; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid #d4d7dc; padding-bottom: 5px; margin: 20px 0 10px; }
+  .sub { color: #5c6370; font-size: 13px; margin: 0 0 14px; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .step { border: 1px solid #22262c; padding: 10px; border-radius: 3px; background: #fafafa; font-size: 12px; }
+  .step strong { display: block; font-size: 12.5px; margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  th, td { border: 1px solid #d4d7dc; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; font-size: 11.5px; text-transform: uppercase; }
+  ul { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+  .red { color: #991b1b; font-weight: 700; }
+  .print-btn { margin-bottom: 12px; padding: 7px 14px; border: 1px solid #22262c; background: #22262c; color: #fff; cursor: pointer; font-size: 12.5px; border-radius: 3px; }
+  @media print { .print-btn { display: none; } body { background: #fff; padding: 0; } .sheet { border: none; padding: 10px; } }
+  @media (max-width: 680px) { .flow { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    <h1>SUDHA AUTOMOBILE SERVICES — Quick User Guide (v2.0)</h1>
+    <p class="sub">Simple step-by-step manual for daily workshop billing, service tracking, advance/partial payments, and WhatsApp sharing.</p>
+
+    <h2>1. Daily Flow (At a Glance)</h2>
+    <div class="flow">
+      <div class="step"><strong>1. Vehicle In</strong>Service Status &rarr; Add Vehicle, IND No, Work, Due Date.</div>
+      <div class="step"><strong>2. Track Work</strong>Change status: In Progress &rarr; Parts Pending &rarr; Ready.</div>
+      <div class="step"><strong>3. Make / Edit Bill</strong>Pick Service Preset, edit items/rates, choose Paid / Partial / Pending.</div>
+      <div class="step"><strong>4. Deliver &amp; Share</strong>Collect balance, Print / Remote Print, or send on WhatsApp.</div>
+    </div>
+
+    <h2>2. Handling Payments (Advance / Partial / Pay Later)</h2>
+    <table>
+      <thead><tr><th>Payment Case</th><th>What To Select in Billing</th><th>When Balance Is Paid Later</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Full Payment Now</strong></td><td>Status: <strong>Paid</strong> &rarr; Cash / UPI / Card / Bank &rarr; Save.</td><td>Done. Receipt ready.</td></tr>
+        <tr><td><strong>Advance Payment</strong></td><td>Status: <strong>Partial</strong> &rarr; enter advance received &rarr; Save.</td><td>Invoices &rarr; click <strong>Pay</strong> &rarr; enter balance. Both payments show in history.</td></tr>
+        <tr><td><strong>Pay Later (Credit)</strong></td><td>Status: <strong>Pending</strong> &rarr; Save. Shows in <span class="red">RED</span> on Dashboard.</td><td>Click <strong>WhatsApp</strong> to remind &rarr; click <strong>Pay</strong> when received.</td></tr>
+        <tr><td><strong>Extra Part Added</strong></td><td>Invoices &rarr; click <strong>Edit</strong> &rarr; add/change item &rarr; Update Invoice.</td><td>Total &amp; Balance update automatically. Stock auto-adjusts.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Simple Keyboard &amp; Phone Tips</h2>
+    <ul>
+      <li><strong>Vehicle No &amp; Model</strong> automatically convert to <strong>UPPERCASE</strong> inside the IND plate box even if you type small letters.</li>
+      <li><strong>Invoices → View</strong> opens all Line Items and Payment History cleanly (no cut-off buttons on small screens).</li>
+      <li><strong>Remote Print</strong> sends the exact classic black-and-white bill to the shop PC when the owner is travelling.</li>
+      <li><strong>Owner-Only Pages</strong>: Dashboard, Profits, Technician Salaries (Daily / Weekly / Monthly), Reports, and Backup are hidden from Service Engineers.</li>
+    </ul>
+
+    <h2>4. Quick Demo Login</h2>
+    <p style="font-size:12.5px;margin:0">
+      Owner: <code>owner</code> / <code>owner123</code> &nbsp;|&nbsp;
+      Service Engineer: <code>engineer</code> / <code>eng123</code> &nbsp;(change in Settings &amp; Backup before live use)
+    </p>
+  </div>
+</body>
+</html>
