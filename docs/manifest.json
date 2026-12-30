@@ -1,0 +1,10 @@
+{
+  "name": "SUDHA AUTOMOBILE SERVICES",
+  "short_name": "Sudha Auto",
+  "description": "Billing, Inventory & Service Management",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#22262c",
+  "icons": []
+}
