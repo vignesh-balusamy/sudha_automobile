@@ -253,6 +253,7 @@ function createSchema() {
       customer_name TEXT NOT NULL,
       mobile TEXT DEFAULT '',
       vehicle_name TEXT DEFAULT '',
+      kms INTEGER DEFAULT 0,
       work_summary TEXT DEFAULT '',
       received_date TEXT NOT NULL,
       expected_delivery TEXT NOT NULL,
@@ -289,10 +290,14 @@ function createSchema() {
     CREATE INDEX IF NOT EXISTS idx_used_cars_status ON used_cars(status);
   `);
 
-  // Safe migration for existing DBs created before pay_cycle was added
+  // Safe migration for existing DBs created before pay_cycle / kms were added
   const salCols = database.prepare("PRAGMA table_info(staff_salaries)").all().map((c) => c.name);
   if (!salCols.includes('pay_cycle')) {
     database.exec("ALTER TABLE staff_salaries ADD COLUMN pay_cycle TEXT NOT NULL DEFAULT 'Monthly';");
+  }
+  const jobCols = database.prepare("PRAGMA table_info(service_jobs)").all().map((c) => c.name);
+  if (!jobCols.includes('kms')) {
+    database.exec("ALTER TABLE service_jobs ADD COLUMN kms INTEGER DEFAULT 0;");
   }
 }
 

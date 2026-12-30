@@ -1418,14 +1418,15 @@ function handleApi(req, res, url) {
       const todayStr = formatDateYmd();
       const info = db
         .prepare(`
-          INSERT INTO service_jobs (vehicle_no, customer_name, mobile, vehicle_name, work_summary, received_date, expected_delivery, status, notes)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO service_jobs (vehicle_no, customer_name, mobile, vehicle_name, kms, work_summary, received_date, expected_delivery, status, notes)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `)
         .run(
           vehicleNo,
           customerName,
           String(body.mobile || '').trim(),
           String(body.vehicle_name || '').trim().toUpperCase(),
+          Number(body.kms || 0),
           String(body.work_summary || '').trim(),
           body.received_date || todayStr,
           body.expected_delivery || todayStr,
@@ -1449,7 +1450,7 @@ function handleApi(req, res, url) {
       const nextStatus = allowedStatus.includes(body.status) ? body.status : existing.status;
       db.prepare(`
         UPDATE service_jobs
-        SET vehicle_no = ?, customer_name = ?, mobile = ?, vehicle_name = ?, work_summary = ?,
+        SET vehicle_no = ?, customer_name = ?, mobile = ?, vehicle_name = ?, kms = ?, work_summary = ?,
             expected_delivery = ?, status = ?, notes = ?, updated_at = datetime('now', 'localtime')
         WHERE id = ?
       `).run(
@@ -1457,6 +1458,7 @@ function handleApi(req, res, url) {
         body.customer_name != null ? String(body.customer_name).trim().toUpperCase() : existing.customer_name,
         body.mobile != null ? String(body.mobile).trim() : existing.mobile,
         body.vehicle_name != null ? String(body.vehicle_name).trim().toUpperCase() : existing.vehicle_name,
+        body.kms != null ? Number(body.kms) : Number(existing.kms || 0),
         body.work_summary != null ? String(body.work_summary).trim() : existing.work_summary,
         body.expected_delivery || existing.expected_delivery,
         nextStatus,

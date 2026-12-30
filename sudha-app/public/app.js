@@ -161,6 +161,7 @@ window.sendJobStatusWA = function (job) {
     `Dear ${job.customer_name},`,
     `Update for your vehicle ${job.vehicle_no} (${job.vehicle_name || 'Car'}):`,
     `Current Status: ${job.status}`,
+    job.kms ? `Kms: ${Number(job.kms).toLocaleString('en-IN')}` : null,
     job.work_summary ? `Work: ${job.work_summary}` : null,
     `Expected Delivery: ${job.expected_delivery}`,
     job.notes ? `Note: ${job.notes}` : null,
@@ -873,7 +874,7 @@ async function renderServiceJobs() {
                     .map(
                       (j) => `
                       <tr>
-                        <td>${plateBadge(j.vehicle_no)}<div class="muted">${esc(String(j.vehicle_name || '-').toUpperCase())}</div></td>
+                        <td>${plateBadge(j.vehicle_no)}<div class="muted">${esc(String(j.vehicle_name || '-').toUpperCase())}${j.kms ? ` &middot; ${Number(j.kms).toLocaleString('en-IN')} Kms` : ''}</div></td>
                         <td>${esc(j.customer_name)}<div class="muted">${esc(j.mobile || '')}</div></td>
                         <td>${esc(j.work_summary || '-')}${j.notes ? `<div class="muted">${esc(j.notes)}</div>` : ''}</td>
                         <td>${esc(j.received_date)}</td>
@@ -914,9 +915,10 @@ async function renderServiceJobs() {
           <label class="field"><span>Vehicle No *</span>${plateInput('j-veh', j?.vehicle_no || '', 'TN23CE4421', true)}</label>
           <label class="field"><span>Vehicle Model</span><input id="j-mod" class="upper-input" value="${esc(String(j?.vehicle_name || '').toUpperCase())}" placeholder="MARUTI SWIFT" /></label>
         </div>
-        <div class="grid-2">
-          <label class="field"><span>Customer Name *</span><input id="j-cust" value="${esc(j?.customer_name || '')}" required /></label>
+        <div class="grid-3">
+          <label class="field"><span>Customer Name *</span><input id="j-cust" class="upper-input" value="${esc(j?.customer_name || '')}" required /></label>
           <label class="field"><span>Mobile No</span><input id="j-mob" value="${esc(j?.mobile || '')}" /></label>
+          <label class="field"><span>Current Kms</span><input id="j-kms" type="number" min="0" value="${esc(j?.kms || '')}" placeholder="42150" /></label>
         </div>
         <label class="field"><span>Work Summary</span><input id="j-work" value="${esc(j?.work_summary || '')}" placeholder="Oil change, brake pad, noise check..." /></label>
         <div class="grid-3">
@@ -938,6 +940,7 @@ async function renderServiceJobs() {
             vehicle_name: $('#j-mod').value,
             customer_name: $('#j-cust').value,
             mobile: $('#j-mob').value,
+            kms: $('#j-kms').value,
             work_summary: $('#j-work').value,
             received_date: $('#j-rec').value,
             expected_delivery: $('#j-due').value,

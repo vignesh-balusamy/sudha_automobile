@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const STORE_KEY = 'sudha_auto_demo_v3';
+  const STORE_KEY = 'sudha_auto_demo_v4';
   const SESSION_KEY = 'sudha_auto_demo_user';
   const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -140,9 +140,9 @@
     ];
 
     const jobs = [
-      { id: 1, vehicle_no: 'TN23CE4421', customer_name: 'SUREN', mobile: '6381868650', vehicle_name: 'MARUTI SWIFT', work_summary: 'Front suspension noise & oil change', received_date: addDays(TODAY, -3), expected_delivery: addDays(TODAY, -1), status: 'Parts Pending', notes: 'Waiting for link rod bush' },
-      { id: 2, vehicle_no: 'TN23BK1190', customer_name: 'RAVI KRISHNAN', mobile: '9447979319', vehicle_name: 'HONDA CITY', work_summary: 'Periodic service & brake pad', received_date: addDays(TODAY, -1), expected_delivery: TODAY, status: 'In Progress', notes: 'Brake pads fitted, oil pending' },
-      { id: 3, vehicle_no: 'TN23BZ5501', customer_name: 'KARTHIK', mobile: '9840112233', vehicle_name: 'TATA NEXON', work_summary: 'General checkup & washing', received_date: TODAY, expected_delivery: TODAY, status: 'Ready for Delivery', notes: 'Call customer for pickup' },
+      { id: 1, vehicle_no: 'TN23CE4421', customer_name: 'SUREN', mobile: '6381868650', vehicle_name: 'MARUTI SWIFT', kms: 42150, work_summary: 'Front suspension noise & oil change', received_date: addDays(TODAY, -3), expected_delivery: addDays(TODAY, -1), status: 'Parts Pending', notes: 'Waiting for link rod bush' },
+      { id: 2, vehicle_no: 'TN23BK1190', customer_name: 'RAVI KRISHNAN', mobile: '9447979319', vehicle_name: 'HONDA CITY', kms: 68900, work_summary: 'Periodic service & brake pad', received_date: addDays(TODAY, -1), expected_delivery: TODAY, status: 'In Progress', notes: 'Brake pads fitted, oil pending' },
+      { id: 3, vehicle_no: 'TN23BZ5501', customer_name: 'KARTHIK', mobile: '9840112233', vehicle_name: 'TATA NEXON', kms: 29800, work_summary: 'General checkup & washing', received_date: TODAY, expected_delivery: TODAY, status: 'Ready for Delivery', notes: 'Call customer for pickup' },
     ];
 
     const salaries = [
