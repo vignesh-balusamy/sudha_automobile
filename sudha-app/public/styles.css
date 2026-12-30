@@ -1,14 +1,14 @@
 :root {
-  --bg: #f5f5f5;
+  --bg: #f1f4f8;
   --surface: #ffffff;
-  --sidebar: #22262c;
-  --sidebar-active: #14171a;
-  --primary: #22262c;
-  --primary-hover: #111315;
-  --text: #181a1d;
-  --muted: #5c6370;
-  --border: #d4d7dc;
-  --border-light: #e6e8eb;
+  --sidebar: #0f2744;
+  --sidebar-active: #09192d;
+  --primary: #12345c;
+  --primary-hover: #0b223e;
+  --text: #0f1f33;
+  --muted: #4b5a6e;
+  --border: #ccd5e1;
+  --border-light: #e2e8f0;
   --radius: 3px;
 }
 
@@ -415,7 +415,7 @@ input:focus, select:focus, textarea:focus {
 }
 .period-box:last-child { border-right: none; }
 .period-box:hover { background: #fafafa; }
-.period-box.active { background: #f3f4f6; border-bottom-color: #22262c; }
+.period-box.active { background: #eaf0f7; border-bottom-color: #0f2744; }
 .period-box .p-title { font-size: 10.5px; text-transform: uppercase; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .period-box .p-main {
   font-size: 13.5px;
@@ -489,9 +489,9 @@ table.data-table tr:hover td { background: #fafafa; }
   white-space: nowrap;
 }
 .badge-solid {
-  background: #22262c;
+  background: #0f2744;
   color: #ffffff;
-  border-color: #22262c;
+  border-color: #0f2744;
 }
 .badge-outline {
   background: #ffffff;
@@ -586,8 +586,8 @@ table.data-table tr:hover td { background: #fafafa; }
 /* Monochrome Bars */
 .bar-row { margin-bottom: 9px; }
 .bar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
-.bar-track { height: 6px; background: #e6e8eb; border-radius: 1px; overflow: hidden; }
-.bar-fill { height: 100%; background: #374151; }
+.bar-track { height: 6px; background: #e3e9f1; border-radius: 1px; overflow: hidden; }
+.bar-fill { height: 100%; background: #0f2744; }
 
 /* Modal & Toast */
 .modal-backdrop {

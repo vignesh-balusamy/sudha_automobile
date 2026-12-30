@@ -310,7 +310,7 @@ function statusBadge(status) {
 }
 
 // --- RESPONSIVE MONOCHROME SVG CHARTS (NO EXTERNAL LIBS) ---
-const MONO_SHADES = ['#181a1d', '#525866', '#8a919e', '#c2c7cf', '#e0e3e8'];
+const MONO_SHADES = ['#0f2744', '#224c7a', '#4f76a1', '#8ba7c7', '#c8d6e6'];
 
 function renderSvgLineChart(trend) {
   if (!trend || trend.length === 0) {
@@ -359,15 +359,15 @@ function renderSvgLineChart(trend) {
     <div class="chart-box">
       <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sales and profit line chart">
         ${gridLines}
-        <polyline fill="none" stroke="#181a1d" stroke-width="2" points="${revPts}" />
-        <polyline fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="4 3" points="${profPts}" />
+        <polyline fill="none" stroke="#164e87" stroke-width="2" points="${revPts}" />
+        <polyline fill="none" stroke="#6090be" stroke-width="1.8" stroke-dasharray="4 3" points="${profPts}" />
         ${dots}
         ${xLabels}
       </svg>
     </div>
     <div class="chart-legend">
-      <span class="legend-item"><span class="legend-swatch" style="background:#181a1d"></span>Sales</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:#6b7280"></span>Gross Profit (dashed)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#164e87"></span>Sales</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#6090be"></span>Gross Profit (dashed)</span>
     </div>`;
 }
 
