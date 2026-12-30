@@ -744,6 +744,19 @@ function handleApi(req, res, url) {
       ready: activeJobs.filter((j) => j.status === 'Ready for Delivery').length,
     };
 
+    const usedCarsAll = db.prepare('SELECT status, purchase_price, repair_cost, expected_price, sold_price, sold_date FROM used_cars').all();
+    const usedCarSummary = {
+      available: usedCarsAll.filter((c) => c.status === 'Available').length,
+      reserved: usedCarsAll.filter((c) => c.status === 'Reserved').length,
+      sold: usedCarsAll.filter((c) => c.status === 'Sold').length,
+      stock_value: usedCarsAll
+        .filter((c) => c.status !== 'Sold')
+        .reduce((s, c) => s + Number(c.purchase_price || 0) + Number(c.repair_cost || 0), 0),
+      sold_profit: usedCarsAll
+        .filter((c) => c.status === 'Sold' && (!c.sold_date || c.sold_date >= fromDate))
+        .reduce((s, c) => s + (Number(c.sold_price || 0) - Number(c.purchase_price || 0) - Number(c.repair_cost || 0)), 0),
+    };
+
     const recentBills = db
       .prepare(`
         SELECT id, invoice_no, customer_name, mobile, vehicle_no, delivery_date, total_amount,
@@ -778,6 +791,7 @@ function handleApi(req, res, url) {
       pendingBills,
       activeJobs,
       jobCounts,
+      usedCarSummary,
       oilByBrand,
       trend,
       lowStock,
@@ -1462,6 +1476,126 @@ function handleApi(req, res, url) {
     return sendJson(res, 200, { ok: true });
   }
 
+  // --- PRE-OWNED CAR SALES ---
+  if (pathname === '/api/used-cars' && method === 'GET') {
+    const user = requireAuth(req, res);
+    if (!user) return;
+    const status = (url.searchParams.get('status') || '').trim();
+    const rows = status && ['Available', 'Reserved', 'Sold'].includes(status)
+      ? db.prepare('SELECT * FROM used_cars WHERE status = ? ORDER BY id DESC').all(status)
+      : db.prepare("SELECT * FROM used_cars ORDER BY (status = 'Sold') ASC, id DESC").all();
+
+    const cars = user.role === 'owner'
+      ? rows.map((c) => {
+          const total_cost = Number(c.purchase_price || 0) + Number(c.repair_cost || 0);
+          const profit = c.status === 'Sold' ? Number(c.sold_price || 0) - total_cost : 0;
+          return { ...c, total_cost, profit };
+        })
+      : rows.map(({ purchase_price, repair_cost, seller_name, seller_mobile, ...rest }) => rest);
+
+    return sendJson(res, 200, { cars });
+  }
+
+  if (pathname === '/api/used-cars' && method === 'POST') {
+    const user = requireOwner(req, res);
+    if (!user) return;
+    return readBody(req).then((body) => {
+      const vehicleNo = String(body.vehicle_no || '').trim().toUpperCase();
+      const makeModel = String(body.make_model || '').trim().toUpperCase();
+      if (!vehicleNo || !makeModel) {
+        return sendJson(res, 400, { error: 'Vehicle No and Make / Model are required' });
+      }
+      const status = ['Available', 'Reserved', 'Sold'].includes(body.status) ? body.status : 'Available';
+      try {
+        const info = db
+          .prepare(`
+            INSERT INTO used_cars (
+              vehicle_no, make_model, year, fuel_type, transmission, kms, owner_count, color,
+              purchase_price, repair_cost, expected_price, sold_price, purchase_date, sold_date,
+              seller_name, seller_mobile, buyer_name, buyer_mobile, status, notes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `)
+          .run(
+            vehicleNo,
+            makeModel,
+            Number(body.year || new Date().getFullYear()),
+            String(body.fuel_type || 'Petrol').trim(),
+            String(body.transmission || 'Manual').trim(),
+            Number(body.kms || 0),
+            String(body.owner_count || '1st Owner').trim(),
+            String(body.color || '').trim().toUpperCase(),
+            Number(body.purchase_price || 0),
+            Number(body.repair_cost || 0),
+            Number(body.expected_price || 0),
+            Number(body.sold_price || 0),
+            body.purchase_date || formatDateYmd(),
+            status === 'Sold' ? (body.sold_date || formatDateYmd()) : (body.sold_date || ''),
+            String(body.seller_name || '').trim().toUpperCase(),
+            String(body.seller_mobile || '').trim(),
+            String(body.buyer_name || '').trim().toUpperCase(),
+            String(body.buyer_mobile || '').trim(),
+            status,
+            String(body.notes || '').trim()
+          );
+        const created = db.prepare('SELECT * FROM used_cars WHERE id = ?').get(Number(info.lastInsertRowid));
+        return sendJson(res, 201, { car: created });
+      } catch (e) {
+        return sendJson(res, 400, { error: e.message.includes('UNIQUE') ? 'Vehicle No already exists in Pre-Owned Cars' : e.message });
+      }
+    });
+  }
+
+  const ucMatch = pathname.match(/^\/api\/used-cars\/(\d+)$/);
+  if (ucMatch && method === 'PUT') {
+    const user = requireOwner(req, res);
+    if (!user) return;
+    const id = Number(ucMatch[1]);
+    return readBody(req).then((body) => {
+      const existing = db.prepare('SELECT * FROM used_cars WHERE id = ?').get(id);
+      if (!existing) return sendJson(res, 404, { error: 'Car record not found' });
+      const status = ['Available', 'Reserved', 'Sold'].includes(body.status) ? body.status : existing.status;
+      db.prepare(`
+        UPDATE used_cars
+        SET vehicle_no = ?, make_model = ?, year = ?, fuel_type = ?, transmission = ?, kms = ?, owner_count = ?, color = ?,
+            purchase_price = ?, repair_cost = ?, expected_price = ?, sold_price = ?, purchase_date = ?, sold_date = ?,
+            seller_name = ?, seller_mobile = ?, buyer_name = ?, buyer_mobile = ?, status = ?, notes = ?,
+            updated_at = datetime('now', 'localtime')
+        WHERE id = ?
+      `).run(
+        body.vehicle_no != null ? String(body.vehicle_no).trim().toUpperCase() : existing.vehicle_no,
+        body.make_model != null ? String(body.make_model).trim().toUpperCase() : existing.make_model,
+        body.year != null ? Number(body.year) : existing.year,
+        body.fuel_type || existing.fuel_type,
+        body.transmission || existing.transmission,
+        body.kms != null ? Number(body.kms) : existing.kms,
+        body.owner_count || existing.owner_count,
+        body.color != null ? String(body.color).trim().toUpperCase() : existing.color,
+        body.purchase_price != null ? Number(body.purchase_price) : existing.purchase_price,
+        body.repair_cost != null ? Number(body.repair_cost) : existing.repair_cost,
+        body.expected_price != null ? Number(body.expected_price) : existing.expected_price,
+        body.sold_price != null ? Number(body.sold_price) : existing.sold_price,
+        body.purchase_date || existing.purchase_date,
+        status === 'Sold' ? (body.sold_date || existing.sold_date || formatDateYmd()) : (body.sold_date ?? existing.sold_date),
+        body.seller_name != null ? String(body.seller_name).trim().toUpperCase() : existing.seller_name,
+        body.seller_mobile != null ? String(body.seller_mobile).trim() : existing.seller_mobile,
+        body.buyer_name != null ? String(body.buyer_name).trim().toUpperCase() : existing.buyer_name,
+        body.buyer_mobile != null ? String(body.buyer_mobile).trim() : existing.buyer_mobile,
+        status,
+        body.notes != null ? String(body.notes).trim() : existing.notes,
+        id
+      );
+      const updated = db.prepare('SELECT * FROM used_cars WHERE id = ?').get(id);
+      return sendJson(res, 200, { car: updated });
+    });
+  }
+
+  if (ucMatch && method === 'DELETE') {
+    const user = requireOwner(req, res);
+    if (!user) return;
+    db.prepare('DELETE FROM used_cars WHERE id = ?').run(Number(ucMatch[1]));
+    return sendJson(res, 200, { ok: true });
+  }
+
   // --- STAFF SALARIES (OWNER ONLY) ---
   if (pathname === '/api/salaries' && method === 'GET') {
     const user = requireOwner(req, res);
@@ -1704,6 +1838,15 @@ function handleApi(req, res, url) {
         .all(from, to);
       rows = data.map((r) => [r.payment_date, r.staff_name, r.role, r.pay_cycle || 'Monthly', r.payment_type, r.amount, r.mode, r.notes]);
       filename = `salaries-${from}-to-${to}.csv`;
+    } else if (type === 'used-cars') {
+      headers = ['Vehicle No', 'Make / Model', 'Year', 'Fuel', 'Transmission', 'Kms', 'Owner', 'Purchase Price', 'Repair Cost', 'Total Cost', 'Expected Price', 'Sold Price', 'Profit', 'Status', 'Seller', 'Buyer', 'Sold Date'];
+      const data = db.prepare('SELECT * FROM used_cars ORDER BY id DESC').all();
+      rows = data.map((c) => {
+        const tc = Number(c.purchase_price || 0) + Number(c.repair_cost || 0);
+        const pf = c.status === 'Sold' ? Number(c.sold_price || 0) - tc : '';
+        return [c.vehicle_no, c.make_model, c.year, c.fuel_type, c.transmission, c.kms, c.owner_count, c.purchase_price, c.repair_cost, tc, c.expected_price, c.sold_price, pf, c.status, c.seller_name, c.buyer_name, c.sold_date];
+      });
+      filename = `pre-owned-cars-${formatDateYmd()}.csv`;
     } else {
       return sendJson(res, 404, { error: 'Unknown report type' });
     }

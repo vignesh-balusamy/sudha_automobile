@@ -261,6 +261,32 @@ function createSchema() {
       updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
     );
     CREATE INDEX IF NOT EXISTS idx_service_jobs_status ON service_jobs(status);
+
+    CREATE TABLE IF NOT EXISTS used_cars (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      vehicle_no TEXT UNIQUE NOT NULL,
+      make_model TEXT NOT NULL,
+      year INTEGER NOT NULL DEFAULT 2020,
+      fuel_type TEXT NOT NULL DEFAULT 'Petrol',
+      transmission TEXT NOT NULL DEFAULT 'Manual',
+      kms INTEGER NOT NULL DEFAULT 0,
+      owner_count TEXT NOT NULL DEFAULT '1st Owner',
+      color TEXT DEFAULT '',
+      purchase_price REAL NOT NULL DEFAULT 0,
+      repair_cost REAL NOT NULL DEFAULT 0,
+      expected_price REAL NOT NULL DEFAULT 0,
+      sold_price REAL NOT NULL DEFAULT 0,
+      purchase_date TEXT NOT NULL DEFAULT (date('now', 'localtime')),
+      sold_date TEXT DEFAULT '',
+      seller_name TEXT DEFAULT '',
+      seller_mobile TEXT DEFAULT '',
+      buyer_name TEXT DEFAULT '',
+      buyer_mobile TEXT DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'Available' CHECK (status IN ('Available', 'Reserved', 'Sold')),
+      notes TEXT DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_used_cars_status ON used_cars(status);
   `);
 
   // Safe migration for existing DBs created before pay_cycle was added
@@ -597,6 +623,22 @@ function normalizeExistingUpper() {
   `);
 }
 
+function seedUsedCars() {
+  const database = getDb();
+  const count = database.prepare('SELECT COUNT(*) AS c FROM used_cars').get().c;
+  if (count > 0) return;
+  const ins = database.prepare(`
+    INSERT INTO used_cars (
+      vehicle_no, make_model, year, fuel_type, transmission, kms, owner_count, color,
+      purchase_price, repair_cost, expected_price, sold_price, purchase_date, sold_date,
+      seller_name, seller_mobile, buyer_name, buyer_mobile, status, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  ins.run('TN23DK4410', 'HYUNDAI I20 SPORTZ', 2021, 'Petrol', 'Manual', 38500, '1st Owner', 'WHITE', 560000, 18000, 645000, 0, '2026-12-10', '', 'ARUN', '9840012345', '', '', 'Available', 'Single owner, full service done');
+  ins.run('TN23CM8821', 'MARUTI SWIFT VXI', 2019, 'Petrol', 'Manual', 52000, '2nd Owner', 'SILVER', 385000, 14000, 465000, 0, '2026-12-18', '', 'BALAJI', '9443011223', '', '', 'Reserved', 'Token advance Rs. 25,000 received');
+  ins.run('TN23BJ2290', 'HONDA CITY VX', 2018, 'Diesel', 'Manual', 69400, '1st Owner', 'GREY', 590000, 22000, 685000, 675000, '2026-11-12', '2026-12-15', 'SENTHIL', '9894098765', 'PRAKASH', '9790054321', 'Sold', 'Delivered with RC transfer form');
+}
+
 function initDb({ forceSeed = false } = {}) {
   createSchema();
   seedSettings();
@@ -604,6 +646,7 @@ function initDb({ forceSeed = false } = {}) {
   seedServiceTemplates();
   seedSalaries();
   seedServiceJobs();
+  seedUsedCars();
   if (forceSeed || getDb().prepare('SELECT COUNT(*) AS c FROM customers').get().c === 0) {
     seedSampleData();
   }

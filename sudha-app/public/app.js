@@ -37,6 +37,7 @@ const ICONS = {
   customers: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
   history: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
   stock: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+  usedCars: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><line x1="10" y1="17.5" x2="14" y2="17.5"/></svg>',
   reports: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
   salaries: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="6" width="20" height="12" rx="1"/><circle cx="12" cy="12" r="2.5"/></svg>',
   print: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
@@ -53,6 +54,7 @@ const NAV_ITEMS = [
   { id: 'customers', label: 'Customers', icon: ICONS.customers, roles: ['owner', 'engineer'] },
   { id: 'history', label: 'Vehicle History', icon: ICONS.history, roles: ['owner', 'engineer'] },
   { id: 'stock', label: 'Inventory', icon: ICONS.stock, roles: ['owner', 'engineer'] },
+  { id: 'used-cars', label: 'Pre-Owned Cars', icon: ICONS.usedCars, roles: ['owner', 'engineer'] },
   { id: 'salaries', label: 'Salaries', icon: ICONS.salaries, roles: ['owner'] },
   { id: 'reports', label: 'Reports', icon: ICONS.reports, roles: ['owner'] },
   { id: 'print-queue', label: 'Remote Print', icon: ICONS.print, roles: ['owner', 'engineer'] },
@@ -255,6 +257,7 @@ async function navigate(pageId) {
     else if (pageId === 'customers') await renderCustomers();
     else if (pageId === 'history') await renderCarHistory();
     else if (pageId === 'stock') await renderStock();
+    else if (pageId === 'used-cars') await renderUsedCars();
     else if (pageId === 'salaries') await renderSalaries();
     else if (pageId === 'reports') await renderReports();
     else if (pageId === 'print-queue') await renderPrintQueue();
@@ -426,6 +429,7 @@ async function renderDashboard() {
     pendingBills = [],
     activeJobs = [],
     jobCounts = { active: 0, overdue: 0, parts_pending: 0, ready: 0 },
+    usedCarSummary = { available: 0, reserved: 0, sold: 0, stock_value: 0, sold_profit: 0 },
     oilByBrand = [],
     trend = [],
     lowStock = [],
@@ -694,7 +698,11 @@ async function renderDashboard() {
             </tbody>
           </table>
         </div>
-        <div style="margin-top:12px;border-top:1px solid #e6e8eb;padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+        <div style="margin-top:12px;border-top:1px solid #e6e8eb;padding-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+          <span class="muted">Pre-Owned Cars: <strong>${usedCarSummary.available} Available</strong> &middot; ${usedCarSummary.reserved} Reserved &middot; Profit <strong>${money(usedCarSummary.sold_profit)}</strong></span>
+          <button class="btn btn-xs" onclick="navigate('used-cars')">Open Cars</button>
+        </div>
+        <div style="margin-top:8px;border-top:1px solid #e6e8eb;padding-top:8px;display:flex;justify-content:space-between;align-items:center">
           <span class="muted">Pending office print jobs: <strong>${kpis.pending_prints}</strong></span>
           <button class="btn btn-xs" onclick="navigate('print-queue')">Open Print Queue</button>
         </div>
@@ -1899,6 +1907,197 @@ function openStockModal(s) {
   });
 }
 
+// --- 7A. PRE-OWNED CAR SALES ---
+window.shareUsedCarWA = function (car) {
+  const msg = [
+    'SUDHA AUTOMOBILE SERVICES - PRE-OWNED CAR',
+    `${car.make_model} (${car.year})`,
+    `Vehicle No: ${car.vehicle_no}`,
+    `Specs: ${car.fuel_type} | ${car.transmission} | ${car.owner_count} | ${Number(car.kms || 0).toLocaleString('en-IN')} Kms`,
+    car.color ? `Color: ${car.color}` : null,
+    `Asking Price: Rs. ${Number(car.expected_price || 0).toLocaleString('en-IN')}`,
+    car.notes ? `Note: ${car.notes}` : null,
+    'Contact: 73588 55008 | Kagithapattari, Vellore-12',
+  ].filter(Boolean).join('\n');
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+};
+
+async function renderUsedCars() {
+  const isOwner = state.user.role === 'owner';
+  const filter = state.usedCarFilter || 'all';
+  const qs = filter === 'all' ? '' : `?status=${encodeURIComponent(filter)}`;
+  const { cars } = await api(`/api/used-cars${qs}`);
+
+  const avail = cars.filter((c) => c.status === 'Available').length;
+  const reserved = cars.filter((c) => c.status === 'Reserved').length;
+  const sold = cars.filter((c) => c.status === 'Sold').length;
+  const totalProfit = isOwner ? cars.filter((c) => c.status === 'Sold').reduce((s, c) => s + Number(c.profit || 0), 0) : 0;
+
+  $('#content').innerHTML = `
+    <div class="grid-${isOwner ? '4' : '3'}">
+      <div class="kpi-card"><div class="kpi-label">Available</div><div class="kpi-value">${avail}</div><div class="kpi-sub">Ready for sale</div></div>
+      <div class="kpi-card"><div class="kpi-label">Reserved</div><div class="kpi-value">${reserved}</div><div class="kpi-sub">Token received</div></div>
+      <div class="kpi-card"><div class="kpi-label">Sold</div><div class="kpi-value">${sold}</div><div class="kpi-sub">Delivered cars</div></div>
+      ${isOwner ? `<div class="kpi-card"><div class="kpi-label">Used Car Profit</div><div class="kpi-value">${money(totalProfit)}</div><div class="kpi-sub">After repair cost</div></div>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="toolbar-inline">
+          <select id="uc-status-filter" style="width:150px">
+            <option value="all" ${filter === 'all' ? 'selected' : ''}>All Cars</option>
+            ${['Available', 'Reserved', 'Sold'].map((st) => `<option ${filter === st ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>
+        <div class="toolbar-inline">
+          ${isOwner ? '<button class="btn btn-sm" id="dl-uc-csv">Download CSV</button>' : ''}
+          ${isOwner ? '<button class="btn btn-primary btn-sm" id="add-uc-btn">Add Pre-Owned Car</button>' : '<span class="muted">View only (Purchase cost hidden)</span>'}
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Vehicle / Model</th>
+              <th>Specs</th>
+              <th class="num">Asking Price</th>
+              ${isOwner ? '<th class="num">Total Cost</th><th class="num">Profit</th>' : ''}
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              cars.length === 0
+                ? `<tr><td colspan="${isOwner ? 7 : 5}" class="muted" style="text-align:center">No pre-owned cars found.</td></tr>`
+                : cars
+                    .map(
+                      (c) => `
+                      <tr>
+                        <td>
+                          ${plateBadge(c.vehicle_no)}
+                          <div style="margin-top:3px"><strong>${esc(c.make_model)}</strong> (${c.year})</div>
+                        </td>
+                        <td>
+                          ${esc(c.fuel_type)} &middot; ${esc(c.transmission)} &middot; ${esc(c.owner_count)}
+                          <div class="muted">${Number(c.kms || 0).toLocaleString('en-IN')} Kms${c.color ? ' &middot; ' + esc(c.color) : ''}</div>
+                        </td>
+                        <td class="num">
+                          <strong>${money(c.expected_price)}</strong>
+                          ${c.status === 'Sold' ? `<div class="muted">Sold: ${money(c.sold_price)}</div>` : ''}
+                        </td>
+                        ${
+                          isOwner
+                            ? `<td class="num">${money(c.total_cost)}<div class="muted">Rep: ${money(c.repair_cost)}</div></td>
+                               <td class="num">${c.status === 'Sold' ? `<strong>${money(c.profit)}</strong>` : '<span class="muted">-</span>'}</td>`
+                            : ''
+                        }
+                        <td>${statusBadge(c.status)}</td>
+                        <td>
+                          <div class="toolbar-inline">
+                            <button class="btn btn-xs" data-wa-uc='${esc(JSON.stringify(c))}'>WhatsApp</button>
+                            ${isOwner ? `<button class="btn btn-xs" data-edit-uc='${esc(JSON.stringify(c))}'>Edit</button>` : ''}
+                            ${isOwner && c.status !== 'Sold' ? `<button class="btn btn-xs btn-primary" data-sell-uc='${esc(JSON.stringify(c))}'>Mark Sold</button>` : ''}
+                          </div>
+                        </td>
+                      </tr>`
+                    )
+                    .join('')
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  function openUsedCarModal(c, markSoldMode = false) {
+    openModal(
+      markSoldMode ? `Mark Sold - ${c.vehicle_no}` : (c ? 'Edit Pre-Owned Car' : 'Add Pre-Owned Car'),
+      `<form id="uc-form">
+        <div class="grid-2">
+          <label class="field"><span>Vehicle No *</span>${plateInput('uc-veh', c?.vehicle_no || '', 'TN23DK4410', true)}</label>
+          <label class="field"><span>Make / Model *</span><input id="uc-model" class="upper-input" value="${esc(c?.make_model || '')}" placeholder="HYUNDAI I20 SPORTZ" required /></label>
+        </div>
+        <div class="grid-4">
+          <label class="field"><span>Year</span><input id="uc-year" type="number" value="${c?.year || 2021}" /></label>
+          <label class="field"><span>Fuel</span><select id="uc-fuel">${['Petrol', 'Diesel', 'CNG', 'EV'].map((f) => `<option ${c?.fuel_type === f ? 'selected' : ''}>${f}</option>`).join('')}</select></label>
+          <label class="field"><span>Gear</span><select id="uc-trans">${['Manual', 'Automatic'].map((t) => `<option ${c?.transmission === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label class="field"><span>Kms</span><input id="uc-kms" type="number" value="${c?.kms || 0}" /></label>
+        </div>
+        <div class="grid-3">
+          <label class="field"><span>Owner</span><select id="uc-own">${['1st Owner', '2nd Owner', '3rd Owner', '4th+ Owner'].map((o) => `<option ${c?.owner_count === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
+          <label class="field"><span>Color</span><input id="uc-color" class="upper-input" value="${esc(c?.color || '')}" placeholder="WHITE" /></label>
+          <label class="field"><span>Status</span><select id="uc-status">${['Available', 'Reserved', 'Sold'].map((s) => `<option ${(markSoldMode ? 'Sold' : c?.status) === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+        </div>
+        <div class="grid-4">
+          <label class="field"><span>Purchase (Rs.)</span><input id="uc-buy" type="number" value="${c?.purchase_price || 0}" /></label>
+          <label class="field"><span>Repair Cost</span><input id="uc-rep" type="number" value="${c?.repair_cost || 0}" /></label>
+          <label class="field"><span>Asking Price</span><input id="uc-exp" type="number" value="${c?.expected_price || 0}" /></label>
+          <label class="field"><span>Sold Price</span><input id="uc-sold" type="number" value="${c?.sold_price || (markSoldMode ? c?.expected_price || 0 : 0)}" /></label>
+        </div>
+        <div class="grid-2">
+          <label class="field"><span>Seller Name / Mobile</span><input id="uc-seller" class="upper-input" value="${esc(c?.seller_name || '')}" placeholder="Seller name" /></label>
+          <label class="field"><span>Buyer Name / Mobile</span><input id="uc-buyer" class="upper-input" value="${esc(c?.buyer_name || '')}" placeholder="Buyer name" /></label>
+        </div>
+        <label class="field"><span>Notes (RC, Insurance, Token)</span><input id="uc-notes" value="${esc(c?.notes || '')}" /></label>
+        <div class="toolbar-inline">
+          <button class="btn btn-primary" style="flex:1" type="submit">${c ? 'Save Changes' : 'Add Car'}</button>
+          ${c ? `<button class="btn btn-danger" type="button" id="uc-del-btn">Delete</button>` : ''}
+        </div>
+      </form>`
+    );
+    $('#uc-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api(c ? `/api/used-cars/${c.id}` : '/api/used-cars', {
+          method: c ? 'PUT' : 'POST',
+          body: JSON.stringify({
+            vehicle_no: $('#uc-veh').value,
+            make_model: $('#uc-model').value,
+            year: $('#uc-year').value,
+            fuel_type: $('#uc-fuel').value,
+            transmission: $('#uc-trans').value,
+            kms: $('#uc-kms').value,
+            owner_count: $('#uc-own').value,
+            color: $('#uc-color').value,
+            status: $('#uc-status').value,
+            purchase_price: $('#uc-buy').value,
+            repair_cost: $('#uc-rep').value,
+            expected_price: $('#uc-exp').value,
+            sold_price: $('#uc-sold').value,
+            seller_name: $('#uc-seller').value,
+            buyer_name: $('#uc-buyer').value,
+            notes: $('#uc-notes').value,
+          }),
+        });
+        closeModal();
+        toast(markSoldMode ? 'Marked as Sold' : (c ? 'Car updated' : 'Car added'));
+        renderUsedCars();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+    $('#uc-del-btn')?.addEventListener('click', async () => {
+      await api(`/api/used-cars/${c.id}`, { method: 'DELETE' });
+      closeModal();
+      toast('Car removed');
+      renderUsedCars();
+    });
+  }
+
+  $('#uc-status-filter').addEventListener('change', (e) => {
+    state.usedCarFilter = e.target.value;
+    renderUsedCars();
+  });
+  $('#add-uc-btn')?.addEventListener('click', () => openUsedCarModal(null));
+  $('#dl-uc-csv')?.addEventListener('click', () => {
+    window.location.href = '/api/reports/used-cars?format=csv';
+  });
+  $$('[data-wa-uc]').forEach((b) => b.addEventListener('click', () => shareUsedCarWA(JSON.parse(b.dataset.waUc))));
+  $$('[data-edit-uc]').forEach((b) => b.addEventListener('click', () => openUsedCarModal(JSON.parse(b.dataset.editUc), false)));
+  $$('[data-sell-uc]').forEach((b) => b.addEventListener('click', () => openUsedCarModal(JSON.parse(b.dataset.sellUc), true)));
+}
+
 // --- 7B. TECHNICIAN SALARIES (OWNER ONLY) ---
 async function renderSalaries() {
   const monthDefault = new Date().toISOString().slice(0, 7);
@@ -2057,6 +2256,7 @@ async function renderReports() {
     { id: 'sales-summary', title: 'Monthly Sales & Profit Report', desc: 'Month-wise service count, sales, cost, profit and margin.' },
     { id: 'oil-brand-sales', title: 'Engine Oil Brand Sales Report', desc: 'Units sold, revenue and profit grouped by oil brand.' },
     { id: 'salaries', title: 'Technician Salaries Report', desc: 'Monthly salary, advance and bonus payments to staff.' },
+    { id: 'used-cars', title: 'Pre-Owned Cars Sales Report', desc: 'Stock list, purchase & repair costs, sold price and profit.' },
     { id: 'inventory', title: 'Inventory Valuation Report', desc: 'Current stock quantities, cost and selling price totals.' },
   ];
 

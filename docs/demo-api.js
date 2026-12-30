@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const STORE_KEY = 'sudha_auto_demo_v2';
+  const STORE_KEY = 'sudha_auto_demo_v3';
   const SESSION_KEY = 'sudha_auto_demo_user';
   const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -167,7 +167,13 @@
       },
     ];
 
-    return { settings, users, stock, customers, bills, templates, jobs, salaries, quotations, printJobs: [] };
+    const usedCars = [
+      { id: 1, vehicle_no: 'TN23DK4410', make_model: 'HYUNDAI I20 SPORTZ', year: 2021, fuel_type: 'Petrol', transmission: 'Manual', kms: 38500, owner_count: '1st Owner', color: 'WHITE', purchase_price: 560000, repair_cost: 18000, expected_price: 645000, sold_price: 0, purchase_date: '2026-12-10', sold_date: '', seller_name: 'ARUN', seller_mobile: '9840012345', buyer_name: '', buyer_mobile: '', status: 'Available', notes: 'Single owner, full service done' },
+      { id: 2, vehicle_no: 'TN23CM8821', make_model: 'MARUTI SWIFT VXI', year: 2019, fuel_type: 'Petrol', transmission: 'Manual', kms: 52000, owner_count: '2nd Owner', color: 'SILVER', purchase_price: 385000, repair_cost: 14000, expected_price: 465000, sold_price: 0, purchase_date: '2026-12-18', sold_date: '', seller_name: 'BALAJI', seller_mobile: '9443011223', buyer_name: '', buyer_mobile: '', status: 'Reserved', notes: 'Token advance Rs. 25,000 received' },
+      { id: 3, vehicle_no: 'TN23BJ2290', make_model: 'HONDA CITY VX', year: 2018, fuel_type: 'Diesel', transmission: 'Manual', kms: 69400, owner_count: '1st Owner', color: 'GREY', purchase_price: 590000, repair_cost: 22000, expected_price: 685000, sold_price: 675000, purchase_date: '2026-11-12', sold_date: '2026-12-15', seller_name: 'SENTHIL', seller_mobile: '9894098765', buyer_name: 'PRAKASH', buyer_mobile: '9790054321', status: 'Sold', notes: 'Delivered with RC transfer form' },
+    ];
+
+    return { settings, users, stock, customers, bills, templates, jobs, salaries, quotations, usedCars, printJobs: [] };
   }
 
   function loadDb() {
@@ -367,6 +373,13 @@
       });
 
       const activeJobs = db.jobs.filter((j) => j.status !== 'Delivered').map((j) => ({ ...j, is_overdue: j.expected_delivery < TODAY }));
+      const uCars = db.usedCars || [];
+      const usedCarSummary = {
+        available: uCars.filter((c) => c.status === 'Available').length,
+        reserved: uCars.filter((c) => c.status === 'Reserved').length,
+        sold: uCars.filter((c) => c.status === 'Sold').length,
+        sold_profit: uCars.filter((c) => c.status === 'Sold').reduce((s, c) => s + (Number(c.sold_price || 0) - Number(c.purchase_price || 0) - Number(c.repair_cost || 0)), 0),
+      };
       return jsonRes(200, {
         period, fromDate: from,
         kpis: {
@@ -383,6 +396,7 @@
         pendingBills: db.bills.filter((b) => b.total_amount > b.paid_amount).map((b) => ({ ...b, balance: b.total_amount - b.paid_amount })),
         activeJobs,
         jobCounts: { active: activeJobs.length, overdue: activeJobs.filter((j) => j.is_overdue).length, parts_pending: activeJobs.filter((j) => j.status === 'Parts Pending').length, ready: activeJobs.filter((j) => j.status === 'Ready for Delivery').length },
+        usedCarSummary,
         trend: Object.values(trendMap).sort((a, b) => a.bucket.localeCompare(b.bucket)),
         lowStock: db.stock.filter((s) => s.category !== 'Labour' && s.qty <= s.min_qty),
         recentBills: db.bills.slice().sort((a, b) => b.delivery_date.localeCompare(a.delivery_date) || b.id - a.id).slice(0, 8).map((b) => stripCostBill(b, true)),
@@ -587,6 +601,38 @@
       const q = { id: Date.now(), quote_no: 'QT-2026-' + String(Math.floor(200 + Math.random() * 799)), customer_name: String(body.customer_name || '').toUpperCase(), address: String(body.address || '').toUpperCase(), mobile: body.mobile || '', vehicle_no: String(body.vehicle_no || '').toUpperCase(), vehicle_name: String(body.vehicle_name || '').toUpperCase(), kms: Number(body.kms || 0), quote_date: body.quote_date || TODAY, notes: body.notes || '', total_amount: items.reduce((a, i) => a + i.amount, 0), status: 'Open', items };
       db.quotations.unshift(q); saveDb(db);
       return jsonRes(201, { quotation: q });
+    }
+
+    // Pre-Owned Cars
+    if (p === '/api/used-cars' && method === 'GET') {
+      db.usedCars = db.usedCars || [];
+      const st = u.searchParams.get('status') || '';
+      const rows = st && st !== 'all' ? db.usedCars.filter((c) => c.status === st) : db.usedCars;
+      const cars = isOwner
+        ? rows.map((c) => { const total_cost = Number(c.purchase_price || 0) + Number(c.repair_cost || 0); return { ...c, total_cost, profit: c.status === 'Sold' ? Number(c.sold_price || 0) - total_cost : 0 }; })
+        : rows.map(({ purchase_price, repair_cost, seller_name, seller_mobile, ...rest }) => rest);
+      return jsonRes(200, { cars });
+    }
+    if (p === '/api/used-cars' && method === 'POST') {
+      if (!isOwner) return jsonRes(403, { error: 'Owner only' });
+      db.usedCars = db.usedCars || [];
+      const car = { id: Date.now(), ...body, vehicle_no: String(body.vehicle_no || '').toUpperCase(), make_model: String(body.make_model || '').toUpperCase(), color: String(body.color || '').toUpperCase(), purchase_price: Number(body.purchase_price || 0), repair_cost: Number(body.repair_cost || 0), expected_price: Number(body.expected_price || 0), sold_price: Number(body.sold_price || 0), status: body.status || 'Available' };
+      db.usedCars.unshift(car); saveDb(db);
+      return jsonRes(201, { car });
+    }
+    const ucm = p.match(/^\/api\/used-cars\/(\d+)$/);
+    if (ucm && method === 'PUT') {
+      if (!isOwner) return jsonRes(403, { error: 'Owner only' });
+      const idx = (db.usedCars || []).findIndex((c) => c.id === Number(ucm[1]));
+      if (idx === -1) return jsonRes(404, { error: 'Not found' });
+      db.usedCars[idx] = { ...db.usedCars[idx], ...body, vehicle_no: String(body.vehicle_no || db.usedCars[idx].vehicle_no).toUpperCase(), make_model: String(body.make_model || db.usedCars[idx].make_model).toUpperCase(), purchase_price: Number(body.purchase_price ?? db.usedCars[idx].purchase_price), repair_cost: Number(body.repair_cost ?? db.usedCars[idx].repair_cost), expected_price: Number(body.expected_price ?? db.usedCars[idx].expected_price), sold_price: Number(body.sold_price ?? db.usedCars[idx].sold_price) };
+      saveDb(db);
+      return jsonRes(200, { car: db.usedCars[idx] });
+    }
+    if (ucm && method === 'DELETE') {
+      if (!isOwner) return jsonRes(403, { error: 'Owner only' });
+      db.usedCars = (db.usedCars || []).filter((c) => c.id !== Number(ucm[1])); saveDb(db);
+      return jsonRes(200, { ok: true });
     }
 
     // Salaries (Owner only)
